@@ -1,16 +1,16 @@
 import unittest
 
-from uvm_assembler import AssemblyError, assemble
+from uvm_assembler import AssemblyError, assemble, encode_program
 
 
 class AssemblerTests(unittest.TestCase):
-    def test_variant_11_intermediate_fields(self):
-        source = (
-            "LDC 979, 17\n"
-            "LOAD 24, 31\n"
-            "STORE 17, 985\n"
-            "SUB 20, 696\n"
-        )
+    def test_variant_11_specification_encodings(self):
+        source = """
+        LDC 979, 17
+        LOAD 24, 31
+        STORE 17, 985
+        SUB 20, 696
+        """
         program = assemble(source)
         self.assertEqual(
             [instruction.fields() for instruction in program],
@@ -20,6 +20,15 @@ class AssemblerTests(unittest.TestCase):
                 {"mnemonic": "STORE", "A": 48, "B": 17, "C": 985},
                 {"mnemonic": "SUB", "A": 43, "B": 20, "C": 696},
             ],
+        )
+        self.assertEqual(
+            encode_program(program),
+            bytes.fromhex(
+                "F8 F4 00 00 20 02 "
+                "23 FE 00 00 00 00 "
+                "70 CC 1E 00 00 00 "
+                "2B C5 15 00 00 00"
+            ),
         )
 
     def test_ignores_blank_lines_comments_and_accepts_hex(self):

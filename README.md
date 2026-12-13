@@ -1,35 +1,57 @@
-# Assembler for educational VM, variant 11
+# Ассемблер учебной виртуальной машины — вариант 11
 
-This project implements stage 1: parsing a human-readable assembly language
-into an intermediate representation. It supports all four commands specified
-for variant 11.
+Проект реализует первые два этапа задания: перевод программы на человекочитаемом языке ассемблера во внутреннее представление и кодирование команд в машинный код УВМ. Поддерживаются все четыре команды варианта 11.
 
-## Assembly language
+## Язык ассемблера
 
-Write one instruction per line. Mnemonics are case-insensitive, operands are
-decimal or `0x`-prefixed hexadecimal non-negative integers, and operands may
-be separated by commas or spaces. A `#` starts a comment; blank lines are
-ignored.
+Каждая команда записывается на отдельной строке. Мнемоники не зависят от регистра букв. Операнды — неотрицательные целые числа в десятичной записи или в шестнадцатеричной записи с префиксом `0x`. Операнды можно разделять запятыми или пробелами. Символ `#` начинает комментарий; пустые строки игнорируются.
 
-| Mnemonic | Operand order | Field mapping | Limits |
+| Мнемоника | Порядок операндов | Соответствие полям | Ограничения |
 |---|---|---|---|
-| `LDC constant, destination_register` | Constant, destination register | `A=56`, `B=constant`, `C=destination_register` | `B`: 31 bits; `C`: 5 bits |
-| `LOAD destination_register, address_register` | Destination register, address register holding the memory address | `A=35`, `B=destination_register`, `C=address_register` | Both operands: 5 bits |
-| `STORE source_register, memory_address` | Source register, literal memory address | `A=48`, `B=source_register`, `C=memory_address` | `B`: 5 bits; `C`: 19 bits |
-| `SUB register, memory_address` | Register operand, literal memory address | `A=43`, `B=register`, `C=memory_address` | `B`: 5 bits; `C`: 19 bits |
+| `LDC константа, регистр_назначения` | Константа, регистр назначения | `A=56`, `B=константа`, `C=регистр_назначения` | `B`: 31 бит; `C`: 5 бит |
+| `LOAD регистр_назначения, регистр_адреса` | Регистр назначения, регистр с адресом памяти | `A=35`, `B=регистр_назначения`, `C=регистр_адреса` | Оба операнда: 5 бит |
+| `STORE регистр_источника, адрес_памяти` | Регистр-источник, непосредственный адрес памяти | `A=48`, `B=регистр_источника`, `C=адрес_памяти` | `B`: 5 бит; `C`: 19 бит |
+| `SUB регистр, адрес_памяти` | Регистр-операнд, непосредственный адрес памяти | `A=43`, `B=регистр`, `C=адрес_памяти` | `B`: 5 бит; `C`: 19 бит |
 
-## Run
+`LOAD` читает значение из памяти по адресу, который хранится в регистре, заданном вторым операндом, и помещает его в первый регистр. `STORE` записывает значение из первого регистра по адресу памяти, заданному вторым операндом. `SUB` вычитает значение из памяти по адресу второго операнда из регистра, заданного первым операндом, и сохраняет результат в этом регистре.
 
-The CLI accepts the source path, output path, and optional test mode.
+Пример:
+
+```asm
+LDC   979, 17
+LOAD  24, 31
+STORE 17, 985
+SUB   20, 696
+```
+
+## Запуск
+
+CLI принимает путь к исходному файлу, путь к двоичному выходному файлу и необязательный флаг тестового режима. Двоичный файл записывается как в обычном, так и в тестовом режиме.
 
 ```sh
+./run.sh examples/spec_tests.asm output.bin
 ./run.sh examples/spec_tests.asm output.bin --test
 ```
 
-Test mode prints each command's intermediate `A`, `B`, and `C` fields.
+В обычном режиме программа выводит число ассемблированных команд и размер двоичного файла. В тестовом режиме дополнительно печатаются поля `A`, `B`, `C` каждой команды и соответствующая последовательность байтов.
 
-## Tests
+## Кодирование
+
+Каждая команда занимает 6 байт. Поля размещаются по битовым смещениям из спецификации варианта 11, байты записываются от младшего к старшему. Неиспользуемые старшие биты заполняются нулями. Поле `C` начинается с бита 37 у `LDC` и с бита 11 у `LOAD`, `STORE` и `SUB`.
+
+## Тесты
+
+Запустите модульные тесты и проверки примеров из спецификации из корневой папки проекта:
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+Файл `examples/spec_tests.asm` содержит операнды из спецификации. Ожидаемые байты команд:
+
+```text
+F8 F4 00 00 20 02
+23 FE 00 00 00 00
+70 CC 1E 00 00 00
+2B C5 15 00 00 00
 ```
