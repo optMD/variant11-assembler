@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 
 INSTRUCTION_SIZE = 6
-WORD_BITS = INSTRUCTION_SIZE * 8
+BITS_PER_BYTE = 8
+OPCODE_WIDTH = 6
+WORD_BITS = INSTRUCTION_SIZE * BITS_PER_BYTE
 
 
 @dataclass(frozen=True)

@@ -9,6 +9,7 @@ from .encoding import encode_program
 
 
 def _parser() -> argparse.ArgumentParser:
+    """Define assembler input, output, and test-mode options."""
     parser = argparse.ArgumentParser(
         prog="uvm-assembler",
         description="Assemble educational VM variant 11 programs.",
@@ -24,6 +25,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Read source, assemble it, write machine code, and report errors."""
     args = _parser().parse_args(argv)
     try:
         source_text = args.source.read_text(encoding="utf-8")

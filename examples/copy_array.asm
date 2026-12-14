@@ -1,0 +1,22 @@
+# Load source values, then copy four cells from 100..103 to 200..203.
+LDC 6, 0
+STORE 0, 100
+LDC 9, 0
+STORE 0, 101
+LDC 15, 0
+STORE 0, 102
+LDC 23, 0
+STORE 0, 103
+
+LDC 100, 1
+LOAD 2, 1
+STORE 2, 200
+LDC 101, 1
+LOAD 2, 1
+STORE 2, 201
+LDC 102, 1
+LOAD 2, 1
+STORE 2, 202
+LDC 103, 1
+LOAD 2, 1
+STORE 2, 203
